@@ -34,6 +34,7 @@
 # ---------
 # ---------
 
+from ast import Break
 import random
 import time
 import re
@@ -107,44 +108,46 @@ def get_solvable_numbers():
 
 # Spielzug:
 def play_round():
-     numbers, sample_solution = get_solvable_numbers()
-     print(f"Die Zahlen sind: {numbers}")
-     start_time = time.time()
+    numbers, sample_solution = get_solvable_numbers()
+    print(f"Die Zahlen sind: {numbers}")
+    start_time = time.time()
 
-     while True:
-        user_input = input("Bitte gib deine Berechnung ein (z.B. (1+2)*(3+4)): ")
- 
+    while True:
+        user_input = input("Bitte gib deine Berechnung ein (oder 'aufgeben'): ").strip().lower()
+        if user_input == "aufgeben":
+            print(f"Eine mögliche Lösung wäre gewesen: {sample_solution}")
+            return  
+
         if not used_exact_numbers(user_input, numbers):
             print(f"Bitte verwende genau diese vier Zahlen: {numbers}")
             continue
-     
+
         try:
-                result = eval(user_input)
-                if abs(result - 24) < 1e-9:
-                    end_time = time.time()
-                    player_time = end_time - start_time
-                    player_times["Runde"] = round_number
-                    player_times["Zeit"] = player_time
-                    player_score.append(player_times)
-                    print(f"Herzlichen Glückwunsch! Du hast 24 erreicht in {player_time:.2f} Sekunden.")
-                    if len(player_score) > 1:
-                        best_time = min(score["Zeit"] for score in player_score)
-                        if player_time < best_time:
-                            print(f"Du hast deine bisher beste Zeit verbessert! Deine neue Bestzeit ist {player_time:.2f} Sekunden.")
-                        else:
-                            print(f"Deine bisher beste Zeit ist {best_time:.2f} Sekunden.")
-                else:
-                    print(f"Dein Ergebnis ist {result}. Du liegst {abs(result - 24)} von 24 entfernt.")
-                    user_input = input("Versuche es erneut oder gebe 'aufgeben' ein, wenn du die Lösungen sehen willst:")
-                    if user_input == "aufgeben":
-                         print(f"Eine mögliche Lösung wäre gewesen: {sample_solution}")
-                         break
+            result = eval(user_input)
+            if abs(result - 24) < 1e-9:
+                end_time = time.time()
+                player_time = end_time - start_time
+                print(f"Herzlichen Glückwunsch! Du hast 24 in {player_time:.2f} Sekunden erreicht.")
+                
+                if player_score:
+                    best_time = min(score["Zeit"] for score in player_score)
+                    if player_time < best_time:
+                        print(f"Neue Bestzeit! Vorher: {best_time:.2f} Sekunden.")
+                    else:
+                        print(f"Deine bisher beste Zeit ist {best_time:.2f} Sekunden.")
+                
+                player_score.append({"Runde": round_number, "Zeit": player_time})
+                return 
+            else:
+                print(f"Dein Ergebnis ist {result}. Du liegst {abs(result - 24):.2f} von 24 entfernt. Versuche es erneut!")
         except Exception as e:
             print(f"Ungültige Berechnung: {e}")
+
 
 # Menü:
 print("Willkommen zu Make 24!")
 print("Spielen eine oder mehre Personen?")
+print("HINWEIS: aktuell ist nur der Single-Player Modus verfügbar.")
 player_count = int(input("Bitte Anzahl der Spieler eingeben: "))
 rule_question =str(input("Sollen die Regeln erklärt werden? (j/n): "))
 if rule_question.lower() == "j":
@@ -156,16 +159,21 @@ if start == "s":
 # Spiel:
 
 # Solo-Spiel:
-if player_count == 1:
+if start == "s" and player_count == 1:
     while True:
         round_number += 1
         print(f"\nRunde {round_number}:")
-        try:
-            play_round()
-        except Exception as e:
-            print(f"Fehler: {e}")
+        play_round()
 
-        play_again = input("Möchtest du noch eine Runde spielen? (j/n): ").strip().lower()
+        play_again = input("\nMöchtest du noch eine Runde spielen? (j/n): ").strip().lower()
         if play_again != "j":
-            print("Danke fürs Spielen! \n Dein Highscore war: {best_time:.2f} Sekunden. Bis zum nächsten mal!")
+            if player_score:
+                best_time = min(score["Zeit"] for score in player_score)
+                print(f"Danke fürs Spielen!\nDein Highscore war: {best_time:.2f} Sekunden. Bis zum nächsten Mal!")
+            else:
+                print("Danke fürs Spielen! Bis zum nächsten Mal!")
             break
+
+       
+
+       
