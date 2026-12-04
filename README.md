@@ -21,7 +21,7 @@ Es werden **keine externen Pakete** benötigt – das Programm nutzt ausschließ
 1. Repository klonen:
    ```bash
    git clone https://github.com
-   cd make-24
+   cd Game-Make-24
    ```
 
 2. Spiel starten:
